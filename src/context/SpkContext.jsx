@@ -19,22 +19,29 @@ import {
 
 const SpkContext = createContext();
 
-const STORAGE_KEY_GURU = 'spk_nf_guru_master_v2';
+const STORAGE_KEY_GURU = 'spk_nf_guru_master_v3';
 const STORAGE_KEY_KRITERIA = 'spk_nf_kriteria_master';
-const STORAGE_KEY_PENILAIAN = 'spk_nf_penilaian_master_v2';
+const STORAGE_KEY_PENILAIAN = 'spk_nf_penilaian_master_v3';
 const STORAGE_KEY_TANGGAL_PENILAIAN = 'spk_nf_tanggal_penilaian_v2';
-const STORAGE_KEY_PENILAIAN_BY_DATE = 'spk_nf_penilaian_by_date_v2';
+const STORAGE_KEY_PENILAIAN_BY_DATE = 'spk_nf_penilaian_by_date_v3';
 
 export function SpkProvider({ children }) {
   // Initialize Guru Data
   const [guruList, setGuruList] = useState(() => {
     try {
-      // Clear legacy dummy cache if present
+      // Clear legacy dummy cache if present so Vercel starts clean
       if (typeof window !== 'undefined' && window.localStorage) {
-        if (localStorage.getItem('spk_nf_guru_master')) {
-          localStorage.removeItem('spk_nf_guru_master');
-          localStorage.removeItem('spk_nf_penilaian_master');
-        }
+        [
+          'spk_nf_guru_master',
+          'spk_nf_penilaian_master',
+          'spk_nf_guru_master_v2',
+          'spk_nf_penilaian_master_v2',
+          'spk_nf_penilaian_by_date_v2'
+        ].forEach((legacyKey) => {
+          if (localStorage.getItem(legacyKey)) {
+            localStorage.removeItem(legacyKey);
+          }
+        });
       }
       const saved = localStorage.getItem(STORAGE_KEY_GURU);
       return saved ? JSON.parse(saved) : GURU_SIMULASI;
