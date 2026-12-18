@@ -129,11 +129,11 @@ export default function LandingView({ onEnterApp }) {
     { code: 'C8', name: 'Hasil Belajar Siswa',      weight: 7  },
   ];
 
-  const mockupRows = [
-    { rank: 1, name: 'Ustadz Ahmad',   score: '0.934', pct: 93 },
-    { rank: 2, name: 'Ustadzah Siti',  score: '0.871', pct: 87 },
-    { rank: 3, name: 'Ustadz Rizky',   score: '0.812', pct: 81 },
-    { rank: 4, name: 'Ustadzah Dewi',  score: '0.754', pct: 75 },
+  const mockupCriteriaRows = [
+    { code: 'C4', name: 'Penguasaan Materi', weight: '40%', pct: 100 },
+    { code: 'C1', name: 'Kehadiran',         weight: '10%', pct: 25  },
+    { code: 'C2', name: 'Kedisiplinan',      weight: '10%', pct: 25  },
+    { code: 'C3', name: 'Kualitas Mengajar', weight: '10%', pct: 25  },
   ];
 
   return (
@@ -198,27 +198,27 @@ export default function LandingView({ onEnterApp }) {
               <span className="lp-mockup-dot dot-red" />
               <span className="lp-mockup-dot dot-yellow" />
               <span className="lp-mockup-dot dot-green" />
-              <span className="lp-mockup-url">spk.nurulfikri.id / hasil-laporan</span>
+              <span className="lp-mockup-url">spk.nurulfikri.id / kriteria-bobot</span>
             </div>
             <div className="lp-mockup-body">
               <div className="lp-mockup-sidebar">
                 {['Dashboard','Data Guru','Kriteria','Penilaian','Htng. SAW','Laporan'].map((m, i) => (
-                  <div key={m} className={`lp-mockup-menu-item ${i === 5 ? 'lp-mockup-menu-active' : ''}`}>{m}</div>
+                  <div key={m} className={`lp-mockup-menu-item ${i === 2 ? 'lp-mockup-menu-active' : ''}`}>{m}</div>
                 ))}
               </div>
               <div className="lp-mockup-main">
                 <div className="lp-mockup-head">
-                  <span className="lp-mockup-page-title">Hasil &amp; Laporan</span>
-                  <span className="lp-mockup-tag">Data Simulasi</span>
+                  <span className="lp-mockup-page-title">Kriteria &amp; Bobot</span>
+                  <span className="lp-mockup-tag">Metode SAW</span>
                 </div>
-                {mockupRows.map((r) => (
-                  <div key={r.rank} className="lp-mockup-row">
-                    <span className={`lp-mockup-rank lp-rank-${r.rank}`}>#{r.rank}</span>
-                    <span className="lp-mockup-name">{r.name}</span>
+                {mockupCriteriaRows.map((c, idx) => (
+                  <div key={c.code} className="lp-mockup-row">
+                    <span className={`lp-mockup-rank lp-rank-${idx + 1}`}>{c.code}</span>
+                    <span className="lp-mockup-name" style={{ width: '130px' }}>{c.name}</span>
                     <div className="lp-mockup-bar-track">
-                      <div className="lp-mockup-bar-fill" style={{ width: `${r.pct}%` }} />
+                      <div className="lp-mockup-bar-fill" style={{ width: `${c.pct}%` }} />
                     </div>
-                    <span className="lp-mockup-score">{r.score}</span>
+                    <span className="lp-mockup-score">{c.weight}</span>
                   </div>
                 ))}
               </div>
@@ -305,7 +305,7 @@ export default function LandingView({ onEnterApp }) {
           </div>
           <div className="lp-criteria-note">
             <CheckCircle2 size={14} />
-            <span>Total bobot: <strong>100%</strong> &nbsp;&bull;&nbsp; Semua kriteria berjenis <strong>Benefit</strong> &nbsp;&bull;&nbsp; <em>Data simulasi</em></span>
+            <span>Total bobot: <strong>100%</strong> &nbsp;&bull;&nbsp; Semua kriteria berjenis <strong>Benefit</strong></span>
           </div>
         </div>
       </section>
@@ -339,7 +339,7 @@ export default function LandingView({ onEnterApp }) {
             </div>
           </div>
           <div className="lp-footer-copy">
-            &copy; {new Date().getFullYear()} Bimbingan Belajar Nurul Fikri &nbsp;&bull;&nbsp; Data yang ditampilkan adalah data contoh/simulasi
+            &copy; {new Date().getFullYear()} Bimbingan Belajar Nurul Fikri &nbsp;&bull;&nbsp; Sistem Pendukung Keputusan Metode SAW
           </div>
         </div>
       </footer>
