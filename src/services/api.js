@@ -1,7 +1,8 @@
 // API Client untuk SPK Guru Nurul Fikri
 // Menghubungkan Frontend React ke Express.js Backend & MySQL
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').trim();
+const API_BASE_URL = rawApiBase.replace(/\/+$/, '');
 
 /**
  * Cek apakah server backend dan database aktif
@@ -9,7 +10,7 @@ const API_BASE_URL = 'http://localhost:5000/api';
 export async function checkApiHealth() {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(`${API_BASE_URL}/health`, { signal: controller.signal });
     clearTimeout(timeoutId);
     return res.ok;
