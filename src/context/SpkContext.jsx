@@ -12,6 +12,7 @@ import {
   saveBatchPenilaianInDb,
   saveTanggalPenilaianInDb,
   deleteGuruScoresFromDb,
+  clearPenilaianByDateInDb,
   fetchKriteriaFromDb,
   updateKriteriaInDb,
   resetKriteriaInDb
@@ -396,14 +397,14 @@ export function SpkProvider({ children }) {
     }
   };
 
-  const resetPenilaianToDefault = async () => {
-    setPenilaianMap(NILAI_SIMULASI_DEFAULT);
-    localStorage.setItem(STORAGE_KEY_PENILAIAN, JSON.stringify(NILAI_SIMULASI_DEFAULT));
+  const clearPenilaianByDate = async () => {
+    setPenilaianMap({});
+    localStorage.setItem(STORAGE_KEY_PENILAIAN, JSON.stringify({}));
 
     setPenilaianHistory((prev) => {
       const updated = {
         ...prev,
-        [tanggalPenilaian]: NILAI_SIMULASI_DEFAULT
+        [tanggalPenilaian]: {}
       };
       try {
         localStorage.setItem(STORAGE_KEY_PENILAIAN_BY_DATE, JSON.stringify(updated));
@@ -415,12 +416,15 @@ export function SpkProvider({ children }) {
 
     if (isDbConnected) {
       try {
-        await saveBatchPenilaianInDb(NILAI_SIMULASI_DEFAULT, tanggalPenilaian);
+        await clearPenilaianByDateInDb(tanggalPenilaian);
       } catch (err) {
-        console.warn('Gagal reset nilai ke database MySQL:', err);
+        console.warn('Gagal mengosongkan nilai di database MySQL:', err);
+        throw err;
       }
     }
   };
+
+  const resetPenilaianToDefault = clearPenilaianByDate;
 
   // Derived calculations: Total Bobot & Normalisasi Bobot (w_j)
   const totalBobot = kriteriaList.reduce((acc, k) => acc + (Number(k.bobot) || 0), 0);
@@ -436,6 +440,12 @@ export function SpkProvider({ children }) {
     };
   });
 
+  // Filter hanya guru berstatus Aktif untuk evaluasi dan perhitungan SAW (guru Cuti dikecualikan)
+  const activeGuruList = useMemo(
+    () => guruList.filter((g) => (g.status || 'Aktif') === 'Aktif'),
+    [guruList]
+  );
+
   // Completeness check
   const isGuruComplete = (guruId) => {
     const scores = penilaianMap[guruId];
@@ -446,18 +456,20 @@ export function SpkProvider({ children }) {
     });
   };
 
-  const completedGuruCount = guruList.filter((g) => isGuruComplete(g.id)).length;
-  const totalGuruCount = guruList.length;
+  const completedGuruCount = activeGuruList.filter((g) => isGuruComplete(g.id)).length;
+  const totalGuruCount = activeGuruList.length;
+  const inactiveGuruCount = guruList.length - activeGuruList.length;
   const isAllComplete = totalGuruCount > 0 && completedGuruCount === totalGuruCount;
   const completenessPercentage = totalGuruCount > 0 ? Math.round((completedGuruCount / totalGuruCount) * 100) : 0;
 
-  // Real-time SAW calculation
+  // Real-time SAW calculation (khusus guru berstatus Aktif)
   const sawResults = useMemo(() => {
-    return calculateSaw(guruList, kriteriaWithNormalizedWeights, penilaianMap);
-  }, [guruList, kriteriaWithNormalizedWeights, penilaianMap]);
+    return calculateSaw(activeGuruList, kriteriaWithNormalizedWeights, penilaianMap);
+  }, [activeGuruList, kriteriaWithNormalizedWeights, penilaianMap]);
 
   const value = {
     guruList,
+    activeGuruList,
     kriteriaList: kriteriaWithNormalizedWeights,
     penilaianMap,
     totalBobot,
@@ -475,12 +487,14 @@ export function SpkProvider({ children }) {
     resetKriteriaToDefault,
     setGuruScores,
     fillDefaultScores,
+    clearPenilaianByDate,
     resetPenilaianToDefault,
     isGuruComplete,
     completeness: {
       totalGuruCount,
       completedGuruCount,
       incompleteCount: totalGuruCount - completedGuruCount,
+      inactiveGuruCount,
       percentage: completenessPercentage,
       isAllComplete
     }

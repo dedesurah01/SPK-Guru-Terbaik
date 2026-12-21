@@ -3,7 +3,7 @@ import {
   ClipboardCheck, 
   Search, 
   Edit3, 
-  RotateCcw, 
+  Trash2, 
   CheckCircle2, 
   AlertCircle, 
   Filter, 
@@ -22,11 +22,12 @@ import Modal from '../components/Modal';
 export default function PenilaianGuruView({ onNavigate }) {
   const { 
     guruList, 
+    activeGuruList,
     kriteriaList, 
     penilaianMap, 
     setGuruScores, 
     fillDefaultScores,
-    resetPenilaianToDefault, 
+    clearPenilaianByDate, 
     isGuruComplete,
     completeness,
     tanggalPenilaian,
@@ -67,9 +68,9 @@ export default function PenilaianGuruView({ onNavigate }) {
     }
   };
 
-  // Filtered Teachers
+  // Filtered Active Teachers (Guru berstatus Cuti tidak diikutkan dalam penilaian & SAW)
   const filteredGuru = useMemo(() => {
-    return guruList.filter((guru) => {
+    return activeGuruList.filter((guru) => {
       const matchSearch = 
         guru.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
         guru.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -85,7 +86,7 @@ export default function PenilaianGuruView({ onNavigate }) {
 
       return matchSearch && matchFilter;
     });
-  }, [guruList, searchQuery, filterStatus, penilaianMap, kriteriaList]);
+  }, [activeGuruList, searchQuery, filterStatus, penilaianMap, kriteriaList]);
 
   // Open Edit Modal for a Guru
   const handleOpenEdit = (guru) => {
@@ -184,17 +185,23 @@ export default function PenilaianGuruView({ onNavigate }) {
             <p>Pemeriksaan kelengkapan input evaluasi guru untuk perhitungan SAW Phase 4</p>
           </div>
           <button
-            onClick={() => {
-              if (window.confirm('Reset seluruh nilai evaluasi ke data simulasi default PRD?')) {
-                resetPenilaianToDefault();
-                showToast('Nilai evaluasi telah di-reset ke data simulasi default.', 'info');
+            onClick={async () => {
+              const formatted = new Date(tanggalPenilaian).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+              if (window.confirm(`Kosongkan seluruh nilai evaluasi untuk tanggal ${formatted}? Data penilaian tanggal lain tetap tersimpan.`)) {
+                try {
+                  await clearPenilaianByDate();
+                  showToast(`Nilai evaluasi tanggal ${formatted} telah dikosongkan.`, 'info');
+                } catch (err) {
+                  showToast(`Gagal mengosongkan nilai: ${err.message}`, 'error');
+                }
               }
             }}
+            disabled={Object.keys(penilaianMap).length === 0}
             className="btn btn-secondary btn-icon"
-            title="Kembalikan seluruh penilaian ke contoh default"
+            title="Hapus seluruh nilai input pada tanggal evaluasi aktif"
           >
-            <RotateCcw size={15} />
-            <span>Reset Nilai Contoh</span>
+            <Trash2 size={15} />
+            <span>Kosongkan Nilai Tanggal Ini</span>
           </button>
         </div>
 
@@ -278,7 +285,7 @@ export default function PenilaianGuruView({ onNavigate }) {
                 onChange={(e) => setFilterStatus(e.target.value)}
                 className="form-select filter-select"
               >
-                <option value="Semua">Semua Guru ({guruList.length})</option>
+                <option value="Semua">Semua Guru Aktif ({activeGuruList.length})</option>
                 <option value="Lengkap">Nilai Lengkap ({completeness.completedGuruCount})</option>
                 <option value="Belum">Belum Lengkap ({completeness.incompleteCount})</option>
               </select>
@@ -351,14 +358,19 @@ export default function PenilaianGuruView({ onNavigate }) {
             <h3>Matriks Evaluasi Kinerja Guru (Data Nilai per Kriteria)</h3>
             <p>Nilai riil setiap guru terhadap 8 kriteria evaluasi Bimbingan Belajar Nurul Fikri</p>
           </div>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
               <Calendar size={12} />
               <span>Evaluasi: {new Date(tanggalPenilaian).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </span>
             <span className="badge badge-rank">
-              {guruList.length} Guru Alternatif × {kriteriaList.length} Kriteria
+              {activeGuruList.length} Guru Aktif × {kriteriaList.length} Kriteria
             </span>
+            {completeness.inactiveGuruCount > 0 && (
+              <span className="badge badge-phase" title="Guru berstatus Cuti tidak diikutkan dalam perhitungan SAW">
+                {completeness.inactiveGuruCount} Guru Cuti Dikecualikan
+              </span>
+            )}
           </div>
         </div>
 
@@ -375,6 +387,23 @@ export default function PenilaianGuruView({ onNavigate }) {
                 onClick={() => onNavigate('data-guru')}
               >
                 <span>Buka Modul Data Guru</span>
+                <ArrowRight size={16} />
+              </button>
+            )}
+          </div>
+        ) : activeGuruList.length === 0 ? (
+          <div className="empty-state-box">
+            <div className="empty-state-icon">
+              <AlertCircle size={36} />
+            </div>
+            <h4>Tidak Ada Guru Berstatus Aktif</h4>
+            <p>Seluruh guru terdaftar saat ini berstatus Cuti. Ubah status guru menjadi Aktif di modul Data Guru agar dapat dinilai.</p>
+            {onNavigate && (
+              <button 
+                className="btn btn-primary btn-icon"
+                onClick={() => onNavigate('data-guru')}
+              >
+                <span>Kelola Status di Data Guru</span>
                 <ArrowRight size={16} />
               </button>
             )}

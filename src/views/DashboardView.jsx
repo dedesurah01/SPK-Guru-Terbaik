@@ -107,7 +107,7 @@ export default function DashboardView({ onNavigate }) {
                   </div>
                   <div className="step-name">{step.name}</div>
                   <div className="step-desc">
-                    {step.step === 1 ? `${guruList.length} Guru Aktif` :
+                    {step.step === 1 ? `${guruAktifCount} Guru Aktif` :
                      step.step === 2 ? `${totalBobot}% Bobot PRD` :
                      step.step === 3 ? `${completeness.percentage}% Nilai Terisi` :
                      step.step === 4 ? `SAW V_i Terhitung` : 'Laporan & Cetak Siap'}

@@ -326,7 +326,7 @@ export default function HasilLaporanView({ onNavigate }) {
           <h4>Ringkasan Eksekutif Rekomendasi Pimpinan</h4>
           <p>
             Berdasarkan audit kalkulasi metode <strong>Simple Additive Weighting (SAW)</strong> terhadap{' '}
-            <strong>{guruList.length} guru alternatif</strong> pada <strong>8 kriteria standar</strong>, diperoleh
+            <strong>{sawResults.guruCount} guru aktif</strong> pada <strong>{kriteriaList.length} kriteria standar</strong>, diperoleh
             bahwa <strong>{top1?.guruNama || '-'}</strong> menduduki peringkat prioritas tertinggi dengan skor preferensi akhir{' '}
             <strong>{top1 ? top1.preferenceScore.toFixed(4) : '0.0000'}</strong>. Hasil perhitungan ini sah dan dapat ditelusuri per langkahnya
             sebagai instrumen pendukung keputusan pengelola Bimbingan Belajar Nurul Fikri dalam menetapkan penghargaan

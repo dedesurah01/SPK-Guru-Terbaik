@@ -215,7 +215,29 @@ router.post('/tanggal', async (req, res) => {
   }
 });
 
-// 6. DELETE /api/penilaian/:id - Hapus nilai seorang guru
+// 6. DELETE /api/penilaian - Hapus seluruh nilai pada tanggal evaluasi tertentu
+router.delete('/', async (req, res) => {
+  const { tanggal } = req.query;
+
+  try {
+    const targetTanggal = (tanggal || '').trim() || (await getActiveTanggal());
+    await pool.query('DELETE FROM penilaian WHERE tanggal_penilaian = ?', [targetTanggal]);
+
+    res.json({
+      success: true,
+      message: `Seluruh nilai untuk tanggal '${targetTanggal}' berhasil dikosongkan dari database`
+    });
+  } catch (error) {
+    console.error('Error DELETE /api/penilaian:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'Gagal mengosongkan nilai evaluasi dari database',
+      error: error.message
+    });
+  }
+});
+
+// 7. DELETE /api/penilaian/:id - Hapus nilai seorang guru
 router.delete('/:id', async (req, res) => {
   const { id } = req.params;
   const { tanggal } = req.query;

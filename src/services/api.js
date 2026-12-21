@@ -239,6 +239,28 @@ export async function deleteGuruScoresFromDb(kodeGuru, tanggal) {
 }
 
 /**
+ * Mengosongkan seluruh nilai evaluasi pada tanggal tertentu di MySQL
+ */
+export async function clearPenilaianByDateInDb(tanggal) {
+  try {
+    const url = tanggal
+      ? `${API_BASE_URL}/penilaian?tanggal=${encodeURIComponent(tanggal)}`
+      : `${API_BASE_URL}/penilaian`;
+    const res = await fetch(url, {
+      method: 'DELETE'
+    });
+    const result = await res.json();
+    if (!res.ok) {
+      throw new Error(result.message || 'Gagal mengosongkan nilai evaluasi di database');
+    }
+    return result;
+  } catch (error) {
+    console.error('[API] Error clearPenilaianByDateInDb:', error);
+    throw error;
+  }
+}
+
+/**
  * Mengambil seluruh data kriteria evaluasi dari database MySQL
  */
 export async function fetchKriteriaFromDb() {
